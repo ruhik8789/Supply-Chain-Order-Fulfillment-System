@@ -8,7 +8,7 @@ import {
 import * as itemsRepo from './items.repository.js';
 import { sendAppError } from '../../errors/send-error.js';
 import { StatusCodes } from 'http-status-codes';
-import { parseListItemsQuery } from './items.validation.js';
+import { parseListItemsQuery, parseItemIdParam, itemNotFoundError, parseCreateItemBody, skuDuplicateError, parseUpdateItemBody } from './items.validation.js';
 import { itemsToCsv } from './items.export.js';
 
 export const itemsRouter = Router();
@@ -17,6 +17,7 @@ export const itemsRouter = Router();
 //     res.json(itemsRepo.findAllItems());
 // });
 
+// GET /items
 itemsRouter.get('/', (req: Request, res: Response) => {
     const result = parseListItemsQuery(req.query);
 
@@ -28,6 +29,7 @@ itemsRouter.get('/', (req: Request, res: Response) => {
     res.status(StatusCodes.OK).json(itemsRepo.findItems(result.data));
 });
 
+// GET /items/export
 itemsRouter.get('/export', (req: Request, res: Response) => {
     const result = parseListItemsQuery(req.query);
 
@@ -46,81 +48,103 @@ itemsRouter.get('/export', (req: Request, res: Response) => {
     res.send(csv);
 });
 
-itemsRouter.get('/:id', (req, res) => {
-    const parsed = itemIdParamSchema.safeParse({ id: req.params.id });
-    if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+// GET /items/:id
+itemsRouter.get('/:id', (req: Request, res: Response) => {
+    const result = parseItemIdParam(req.params.id);
+    
+    if (!result.ok) {
+        sendAppError(res, result.error)
         return;
     }
 
-    const item = itemsRepo.findItemById(parsed.data.id);
+    const item = itemsRepo.findItemById(result.data);
+
     if (!item) {
-        res.status(404).json({ error: 'Item not found' });
+        sendAppError(res, itemNotFoundError());
         return;
     }
 
-    res.json(item);
+    // res.json(item);
+
+    res.status(StatusCodes.OK);
+    res.send(item);
 });
 
-itemsRouter.post('/', (req, res) => {
-    const parsed = createItemSchema.safeParse(req.body);
+// POST /items
+itemsRouter.post('/', (req: Request, res: Response) => {
+    // const parsed = createItemSchema.safeParse(req.body);
+    const result = parseCreateItemBody(req.body);
 
-    if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+    if (!result.ok) {
+        sendAppError(res, result.error);
         return;
     }
 
     try {
-        const item = itemsRepo.createItem(parsed.data);
-        res.status(201).json(item);
+        const item = itemsRepo.createItem(result.data);
+        res.status(StatusCodes.CREATED);
+        res.send(item);
     } catch (err: unknown) {
         if (
             typeof err === 'object' && 
             err !== null && 
             'code' in err && 
             (err as { code: string }).code === 'SQLITE_CONSTRAINT_UNIQUE' ) {
-                res.status(409).json({ error: 'SKU already exists' });
+                sendAppError(res, skuDuplicateError())
                 return;
             }
             throw err;
     }
 });
 
-itemsRouter.patch('/:id', (req, res) => {
-    const idParsed = itemIdParamSchema.safeParse({ id: req.params.id });
-    if (!idParsed.success) {
-        res.status(400).json({ error: 'Invalid id' });
+// PATCH /items/:id
+itemsRouter.patch('/:id', (req: Request, res: Response) => {
+    const idParsed = parseItemIdParam(req.params.id);
+    if (!idParsed.ok) {
+        sendAppError(res, idParsed.error);
         return;
     }
 
-    const bodyParsed = updateItemSchema.safeParse(req.body);
-    if(!bodyParsed.success) {
-        res.status(400).json({ error: bodyParsed.error.message });
+    // const bodyParsed = updateItemSchema.safeParse(req.body);
+    const result = parseUpdateItemBody(req.body);
+    if (!result.ok) {
+        // res.status(400).json({ error: bodyParsed.error.message });
+        sendAppError(res, result.error);
         return;
     }
 
-    const item = itemsRepo.updateItem(idParsed.data.id, bodyParsed.data);
+    // const item = itemsRepo.updateItem(idParsed.data.id, bodyParsed.data);
 
+    const item = itemsRepo.updateItem(idParsed.data, result.data);
     if(!item) {
-        res.status(404).json({ error: 'Item not found' });
+        // res.status(404).json({ error: 'Item not found' });
+        sendAppError(res, itemNotFoundError());
         return;
     }
 
-    res.json(item);
+    // res.json(item);
+    res.status(StatusCodes.OK);
+    res.send(item);
 });
 
-itemsRouter.delete('/:id', (req, res) => {
-    const parsed = itemIdParamSchema.safeParse({ id: req.params.id });
-    if (!parsed.success) {
-        res.status(400).json({ error: 'Invalid id' });
+// DELETE /items/:id
+itemsRouter.delete('/:id', (req: Request, res: Response) => {
+    // const parsed = itemIdParamSchema.safeParse({ id: req.params.id });
+    const idParsed = parseItemIdParam(req.params.id);
+    if (!idParsed.ok) {
+        // res.status(400).json({ error: 'Invalid id' });
+        sendAppError(res, idParsed.error);
         return;
     }
 
-    const ok = itemsRepo.deleteItem(parsed.data.id);
+    const ok = itemsRepo.deleteItem(idParsed.data);
     if(!ok) {
-        res.status(404).json({ error: 'Item not found' });
+        // res.status(404).json({ error: 'Item not found' });
+        sendAppError(res, itemNotFoundError());
         return;
     }
 
-    res.status(204).send();
+    // res.status(204).send();
+    res.status(StatusCodes.NO_CONTENT);
+    res.send();
 });
