@@ -1,12 +1,6 @@
 import { db } from '../../db/database.js';
 import type { CreateItemInput, Item, ItemListResult, ListItemsQuery, UpdateItemInput } from './items.types.js';
 
-const listStmt = db.prepare(`
-  SELECT id, sku, name, description, quantity, unit_price, created_at, updated_at
-  FROM items
-  ORDER BY id DESC
-`);
-
 const byIdStmt = db.prepare(`
   SELECT id, sku, name, description, quantity, unit_price, created_at, updated_at
   FROM items

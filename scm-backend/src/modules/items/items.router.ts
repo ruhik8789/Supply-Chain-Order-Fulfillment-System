@@ -1,10 +1,5 @@
 import { Router } from 'express';
 import type { Request, Response } from 'express';
-import { 
-    createItemSchema,
-    itemIdParamSchema,
-    updateItemSchema,
-} from './items.schema.js';
 import * as itemsRepo from './items.repository.js';
 import { sendAppError } from '../../errors/send-error.js';
 import { StatusCodes } from 'http-status-codes';
