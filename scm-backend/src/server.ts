@@ -1,6 +1,7 @@
 import express from 'express';
 import { env } from './config/env.js';
 import { db } from './db/database.js';
+import { authRouter } from './modules/auth/auth.router.js';
 import { itemsRouter } from './modules/items/items.router.js';
 
 const app = express();
@@ -11,6 +12,7 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', itemCount: row.count });
 });
 
+app.use('/auth', authRouter);
 app.use('/items', itemsRouter);
 
 app.listen(env.port, () => {
