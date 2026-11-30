@@ -8,7 +8,7 @@ import { z } from "zod";
 import { StatusCodes } from "http-status-codes";
 import { createAppError, type AppErrorBody } from "../../errors/app-error";
 import { ProductErrorCode } from "../../errors/error-codes";
-import { RegisterBody, registerBodySchema } from "./auth.schema";
+import { LoginBody, loginBodySchema, RegisterBody, registerBodySchema } from "./auth.schema";
 
 export type ValidationOk<T> = { ok: true; data: T };
 export type ValidationFail = { ok: false; error: AppErrorBody };
@@ -39,15 +39,30 @@ export function parseRegisterBody(body: unknown): ValidationResult<RegisterBody>
     return { ok: true, data: parsed.data };
 }
 
-export function emailTakenError(): ValidationFail {
-    return {
-        ok: false,
-        error: createAppError({
-            errorCode: 'EMAIL_TAKEN',
-            productErrorCode: ProductErrorCode.AUTH_EMAIL_TAKEN,
-            httpStatus: StatusCodes.CONFLICT,
-            description: 'Email is already taken',
-            action: 'Use a different email address.',
-        })
+export function parseLoginBody(body: unknown): ValidationResult<LoginBody> {
+    const parsed = loginBodySchema.safeParse(body);
+    if (!parsed.success) {
+        return fromZodError(parsed.error);
     }
+    return { ok: true, data: parsed.data };
+}
+
+export function emailTakenError(): AppErrorBody {
+    return createAppError({
+        errorCode: 'EMAIL_TAKEN',
+        productErrorCode: ProductErrorCode.AUTH_EMAIL_TAKEN,
+        httpStatus: StatusCodes.CONFLICT,
+        description: 'Email is already taken',
+        action: 'Use a different email address.',
+    })
+}
+
+export function invalidCredentialsError(): AppErrorBody {
+    return createAppError({
+        errorCode: 'INVALID_CREDENTIALS',
+        productErrorCode: ProductErrorCode.AUTH_INVALID_CREDENTIALS,
+        httpStatus: StatusCodes.UNAUTHORIZED,
+        description: 'Email or password is incorrect',
+        action: 'Check your email and password and try again.'
+    })
 }

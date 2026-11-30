@@ -6,12 +6,24 @@ const insertCustomerStmt = db.prepare(`
     RETURNING id, email, role, is_active, created_at, updated_at    
     `);
 
+const findByEmailStmt = db.prepare(`
+    SELECT id, email, password_hash, role, is_active, created_at, updated_at FROM users WHERE email = ?    
+    `);
+
 export function insertCustomer(input: { email: string; password_hash: string }): PublicUser {
     const row = insertCustomerStmt.get(input) as UserRecord;
     return toPublicUser(row);
 }
 
-function toPublicUser(row: UserRecord): PublicUser {
+export type UserWithSecret = UserRecord & {
+    password_hash: string;
+}
+
+export function findUserByEmail(email: string): UserWithSecret | undefined{
+    return findByEmailStmt.get(email) as UserWithSecret | undefined;
+}
+
+export function toPublicUser(row: UserRecord): PublicUser {
     return {
         id: row.id,
         email: row.email,
