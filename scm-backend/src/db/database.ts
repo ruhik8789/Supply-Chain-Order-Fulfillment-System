@@ -37,4 +37,15 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
 `);
 
+db.exec(`
+  CREATE TABLE IF NOT EXISTS revoked_tokens (
+    jti TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_revoked_tokens_expires_at 
+  ON revoked_tokens (expires_at);
+`);
+
 export { db };

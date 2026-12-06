@@ -18,3 +18,13 @@ export type AppErrorBody = {
 export function createAppError(body: AppErrorBody): AppErrorBody {
     return body;
 }
+
+export function isAppErrorBody(value: unknown): value is AppErrorBody {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        'errorCode' in value &&
+        'productErroCode' in value &&
+        'httpStatus' in value
+    );
+}
