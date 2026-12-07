@@ -10,6 +10,25 @@ const findByEmailStmt = db.prepare(`
     SELECT id, email, password_hash, role, is_active, created_at, updated_at FROM users WHERE email = ?    
     `);
 
+const deleteExpiredStmt = db.prepare(`
+    DELETE FROM revoked_tokens WHERE expires_at <= ?
+    `);
+
+const revokeStmt = db.prepare(`
+    INSERT OR IGNORE INTO revoked_tokens (jti, user_id, expires_at)
+    VALUES (@jti, @user_id, @expires_at)   
+    `);
+
+export function revokeToken(input: { jti: string; userId: number; expiresAt: number }): void {
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    deleteExpiredStmt.run(nowSeconds);
+    revokeStmt.run({
+        jti: input.jti,
+        user_id: input.userId,
+        expires_at: input.expiresAt
+    });
+}
+
 export function insertCustomer(input: { email: string; password_hash: string }): PublicUser {
     const row = insertCustomerStmt.get(input) as UserRecord;
     return toPublicUser(row);

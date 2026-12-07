@@ -5,6 +5,7 @@ import { invalidCredentialsError } from './auth.validation';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env';
 import { randomUUID } from 'node:crypto';
+import { AuthContext } from './auth.access';
 
 const BCRYPT_COST = 12;
 
@@ -36,4 +37,12 @@ export async function login(input: { email: string, password: string }): Promise
     );
 
     return { token, user: authRepository.toPublicUser(row) }
+}
+
+export function logout(actor: AuthContext): void {
+    authRepository.revokeToken({
+        jti: actor.jti,
+        userId: actor.userId,
+        expiresAt: actor.expiresAt
+    });
 }

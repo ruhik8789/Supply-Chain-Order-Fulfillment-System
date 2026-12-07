@@ -5,12 +5,28 @@ import { sendAppError } from '../../errors/send-error.js';
 import { StatusCodes } from 'http-status-codes';
 import { parseListItemsQuery, parseItemIdParam, itemNotFoundError, parseCreateItemBody, skuDuplicateError, parseUpdateItemBody } from './items.validation.js';
 import { itemsToCsv } from './items.export.js';
+import { requireRole, requireUser } from '../auth/auth.access.js';
+import { isAppErrorBody } from '../../errors/app-error.js';
 
 export const itemsRouter = Router();
 
 // itemsRouter.get('/', (_req, res) => {
 //     res.json(itemsRepo.findAllItems());
 // });
+
+function requireAdmin(req: Request, res: Response): boolean {
+    try {
+        requireRole(requireUser(req), ['admin']);
+        return true;
+    } catch (err: unknown) {
+        if (isAppErrorBody(err)) {
+            sendAppError(res, err);
+            return false;
+        }
+
+        throw err;
+    }
+}
 
 // GET /items
 itemsRouter.get('/', (req: Request, res: Response) => {
@@ -67,6 +83,7 @@ itemsRouter.get('/:id', (req: Request, res: Response) => {
 
 // POST /items
 itemsRouter.post('/', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
     // const parsed = createItemSchema.safeParse(req.body);
     const result = parseCreateItemBody(req.body);
 
@@ -94,6 +111,7 @@ itemsRouter.post('/', (req: Request, res: Response) => {
 
 // PATCH /items/:id
 itemsRouter.patch('/:id', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
     const idParsed = parseItemIdParam(req.params.id);
     if (!idParsed.ok) {
         sendAppError(res, idParsed.error);
@@ -124,6 +142,7 @@ itemsRouter.patch('/:id', (req: Request, res: Response) => {
 
 // DELETE /items/:id
 itemsRouter.delete('/:id', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
     // const parsed = itemIdParamSchema.safeParse({ id: req.params.id });
     const idParsed = parseItemIdParam(req.params.id);
     if (!idParsed.ok) {

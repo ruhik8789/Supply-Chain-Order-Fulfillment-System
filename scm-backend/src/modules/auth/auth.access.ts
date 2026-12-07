@@ -7,6 +7,7 @@ import { StatusCodes } from "http-status-codes";
 import jwt from 'jsonwebtoken';
 import { env } from "../../config/env";
 import { createHash } from "node:crypto";
+import { Request } from "express";
 
 export type AuthContext = {
     userId: number;
@@ -42,7 +43,7 @@ export function forbidden(): AppErrorBody {
 }
 
 function readBearerToken(req: Request): string | undefined {
-    const header = req.headers.get('authorization');
+    const header = req.header('authorization');
 
     if (!header) throw unauthorized();
 
