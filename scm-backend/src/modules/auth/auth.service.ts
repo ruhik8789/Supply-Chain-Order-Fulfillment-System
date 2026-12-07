@@ -32,7 +32,7 @@ export async function login(input: { email: string, password: string }): Promise
     const token = jwt.sign(
         { userId: row.id, role: row.role },
         env.jwtSecret,
-        { expiresIn: env.jwtExpiresIn as jwt.SignOptions['expiresIn'], jwtid: randomUUID },
+        { expiresIn: env.jwtExpiresIn as jwt.SignOptions['expiresIn'], jwtid: randomUUID() },
     );
 
     return { token, user: authRepository.toPublicUser(row) }
