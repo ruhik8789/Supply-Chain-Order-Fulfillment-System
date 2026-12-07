@@ -4,6 +4,7 @@ import * as authRepository from './auth.repository';
 import { invalidCredentialsError } from './auth.validation';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env';
+import { randomUUID } from 'node:crypto';
 
 const BCRYPT_COST = 12;
 
@@ -31,7 +32,7 @@ export async function login(input: { email: string, password: string }): Promise
     const token = jwt.sign(
         { userId: row.id, role: row.role },
         env.jwtSecret,
-        { expiresIn: '1h' }
+        { expiresIn: env.jwtExpiresIn as jwt.SignOptions['expiresIn'], jwtid: randomUUID },
     );
 
     return { token, user: authRepository.toPublicUser(row) }
