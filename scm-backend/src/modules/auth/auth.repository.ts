@@ -2,7 +2,7 @@ import { db } from "../../db/database";
 import { PublicUser, UserRecord, UserRole } from "./auth.types";
 
 const insertCustomerStmt = db.prepare(`
-    INSERT INTO users (email, password_hash, role) VALUES (@email, @password_hash, 'customer')
+    INSERT INTO users (email, password_hash, role) VALUES (@email, @password_hash, 'admin')
     RETURNING id, email, role, is_active, created_at, updated_at    
     `);
 

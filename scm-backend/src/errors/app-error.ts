@@ -24,7 +24,7 @@ export function isAppErrorBody(value: unknown): value is AppErrorBody {
         typeof value === 'object' &&
         value !== null &&
         'errorCode' in value &&
-        'productErroCode' in value &&
+        'productErrorCode' in value &&
         'httpStatus' in value
     );
 }

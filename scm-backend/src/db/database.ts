@@ -48,4 +48,31 @@ db.exec(`
   ON revoked_tokens (expires_at);
 `);
 
+db.exec(`
+  CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL,
+    address TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'placed'
+           CHECK (status IN ('placed', 'packed', 'shipped', 'delivered', 'cancelled')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (customer_id) REFERENCES users (id)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id);
+
+  CREATE TABLE IF NOT EXISTS order_details (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    item_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL CHECK (quantity > 0),
+    unit_price REAL NOT NULL CHECK (unit_price >= 0),
+    FOREIGN KEY (order_id) REFERENCES orders(id),
+    FOREIGN KEY (item_id) REFERENCES items(id)  
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_order_details_order_id ON order_details (order_id);
+  `)
+
 export { db };

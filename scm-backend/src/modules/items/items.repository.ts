@@ -13,6 +13,13 @@ const insertStmt = db.prepare(`
   RETURNING id, sku, name, description, quantity, unit_price, created_at, updated_at
 `);
 
+const decreaseStockStmt = db.prepare(`
+    UPDATE items 
+    SET quantity = quantity - ?,
+        updated_at = datetime('now')
+    WHERE id = ? AND quantity >= ?
+    `);
+
 const deleteStmt = db.prepare('DELETE FROM items WHERE id = ?');
 
 // export function findAllItems(): Item[] {
@@ -125,4 +132,12 @@ export function updateItem(id: number, input: UpdateItemInput): Item | undefined
 export function deleteItem(id: number): boolean {
     const result = deleteStmt.run(id);
     return result.changes > 0;
+}
+
+export function takeStock(itemId: number, quantity: number): Item | undefined {
+    const result = decreaseStockStmt.run(quantity, itemId, quantity);
+
+    if(result.changes !== 1) return undefined;
+
+    return findItemById(itemId);
 }
