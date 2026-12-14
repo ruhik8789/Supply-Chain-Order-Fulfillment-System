@@ -10,9 +10,9 @@ import * as orderService from './orders.service.js';
 export const ordersRouter = Router();
 
 ordersRouter.post('/', (req: Request, res: Response) => {
-    const body = parsePlaceOrderBody(req.body);
-    if (!body.ok) {
-        sendAppError(res, body.error);
+    const result = parsePlaceOrderBody(req.body);
+    if (!result.ok) {
+        sendAppError(res, result.error); // Name should be meaningful
         return;
     }
 
@@ -20,8 +20,8 @@ ordersRouter.post('/', (req: Request, res: Response) => {
         const actor = requireUser(req);
         const order = orderService.placeOrder({
             customerId: actor.userId,
-            address: body.data.address,
-            items: body.data.items,
+            address: result.data.address,
+            items: result.data.items,
         });
         res.status(StatusCodes.CREATED).json(order);
     } catch (err: unknown) {
