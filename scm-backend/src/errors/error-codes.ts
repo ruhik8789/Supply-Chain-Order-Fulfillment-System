@@ -8,7 +8,8 @@ export const ProductErrorCode = {
     AUTH_INVALID_CREDENTIALS: 'AUTH-401-001',
     AUTH_UNAUTHORIZED: 'AUTH-401-002',
     AUTH_FORBIDDEN: 'AUTH-403-001',
-    ITEM_OUT_OF_STOCK: 'ITEM-409-002'
+    ITEM_OUT_OF_STOCK: 'ITEM-409-002',
+    IDEMPOTENCY_CONFLICT: 'ORDER-409-001'
 } as const;
 
 export type ProductErrorCode = (typeof ProductErrorCode)[keyof typeof ProductErrorCode];
