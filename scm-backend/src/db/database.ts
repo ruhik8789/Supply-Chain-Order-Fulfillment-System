@@ -48,6 +48,33 @@ db.exec(`
   ON revoked_tokens (expires_at);
 `);
 
+// db.exec(`
+//   CREATE TABLE IF NOT EXISTS orders (
+//     id INTEGER PRIMARY KEY AUTOINCREMENT,
+//     customer_id INTEGER NOT NULL,
+//     address TEXT NOT NULL,
+//     status TEXT NOT NULL DEFAULT 'placed'
+//            CHECK (status IN ('placed', 'packed', 'shipped', 'delivered', 'cancelled')),
+//     created_at TEXT NOT NULL DEFAULT (datetime('now')),
+//     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+//     FOREIGN KEY (customer_id) REFERENCES users (id)
+//   );
+
+//   CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id);
+
+//   CREATE TABLE IF NOT EXISTS order_details (
+//     id INTEGER PRIMARY KEY AUTOINCREMENT,
+//     order_id INTEGER NOT NULL,
+//     item_id INTEGER NOT NULL,
+//     quantity INTEGER NOT NULL CHECK (quantity > 0),
+//     unit_price REAL NOT NULL CHECK (unit_price >= 0),
+//     FOREIGN KEY (order_id) REFERENCES orders(id),
+//     FOREIGN KEY (item_id) REFERENCES items(id)  
+//   );
+
+//   CREATE INDEX IF NOT EXISTS idx_order_details_order_id ON order_details (order_id);
+//   `)
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS orders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,9 +82,9 @@ db.exec(`
     address TEXT NOT NULL,
     status TEXT NOT NULL DEFAULT 'placed'
            CHECK (status IN ('placed', 'packed', 'shipped', 'delivered', 'cancelled')),
+    idempotency_key TEXT NOT NULL UNIQUE,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (customer_id) REFERENCES users (id)
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
   CREATE INDEX IF NOT EXISTS idx_orders_customer_id ON orders (customer_id);
@@ -67,12 +94,18 @@ db.exec(`
     order_id INTEGER NOT NULL,
     item_id INTEGER NOT NULL,
     quantity INTEGER NOT NULL CHECK (quantity > 0),
-    unit_price REAL NOT NULL CHECK (unit_price >= 0),
-    FOREIGN KEY (order_id) REFERENCES orders(id),
-    FOREIGN KEY (item_id) REFERENCES items(id)  
+    unit_price REAL NOT NULL CHECK (unit_price >= 0)
   );
 
   CREATE INDEX IF NOT EXISTS idx_order_details_order_id ON order_details (order_id);
-  `)
+
+  CREATE TABLE IF NOT EXISTS stock_reservations (
+    idempotency_key TEXT PRIMARY KEY,
+    lines_json TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('reserved', 'released')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+`)
 
 export { db };

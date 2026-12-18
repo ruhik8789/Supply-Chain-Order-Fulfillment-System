@@ -5,6 +5,10 @@
   "main": "index.js",
   "scripts": {
     "dev": "node ./node_modules/tsx/dist/cli.mjs watch src/server.ts",
+    "dev:auth": "set DOTENV_CONFIG_PATH=env/auth.env&& node ./node_modules/tsx/dist/cli.mjs watch src/server.ts",
+    "dev:inventory": "set DOTENV_CONFIG_PATH=env/inventory.env&& node ./node_modules/tsx/dist/cli.mjs watch src/server.ts",
+    "dev:orders": "set DOTENV_CONFIG_PATH=env/orders.env&& node ./node_modules/tsx/dist/cli.mjs watch src/server.ts",
+    "dev:gateway": "node ./node_modules/tsx/dist/cli.mjs watch src/gateway.ts",
     "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.json",
     "start": "node dist/server.js",
     "test": "node ./node_modules/jest/bin/jest.js"

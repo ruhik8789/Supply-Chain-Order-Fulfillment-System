@@ -17,5 +17,7 @@ export const env = {
     nodeEnv: process.env.NODE_ENV ?? 'development',
     databaseFile,
     jwtSecret,
-    jwtExpiresIn
+    jwtExpiresIn,
+    inventoryUrl: process.env.INVENTORY_URL ?? 'http://127.0.0.1:3002',
+    internalToken: process.env.INTERNAL_TOKEN ?? ''
 };
