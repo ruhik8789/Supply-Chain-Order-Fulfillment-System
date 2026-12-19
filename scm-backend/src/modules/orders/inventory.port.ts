@@ -12,7 +12,7 @@ export type ReservedLine = {
 }
 
 // inventoryPort is the port for the inventory module
-export interface inventoryPort {
+export interface InventoryPort {
     reserve(lines: OrderLine[], idempotencyKey: string): Promise<ReservedLine[]>;
     release(idempotencyKey: string): Promise<void>;
 }
